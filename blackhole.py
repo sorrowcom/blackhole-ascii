@@ -111,8 +111,15 @@ def build_atlas():
     return np.round(atlas * 255).astype(np.uint8).reshape(-1, CH, CW)
 
 
+# inside the packaged exe, bundled files live in sys._MEIPASS
+ICON_PNG = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "assets", "icon.png")
+
+
 def make_icon(size=256):
-    """App icon: black shadow, violet photon ring, a tilted golden disk crossing in front."""
+    """App icon: assets/icon.png (rendered by tools/make_icon.py); if it's missing, a drawn stand-in:
+    black shadow, violet photon ring, a tilted golden disk crossing in front."""
+    if os.path.exists(ICON_PNG):
+        return Image.open(ICON_PNG).convert("RGBA").resize((size, size), Image.LANCZOS)
     s = size * 4  # draw big, downsample for smooth edges
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -962,7 +969,8 @@ class Gdi:
 
 
 class App:
-    TITLE = "blackhole.py   drag to turn - wheel to zoom - F fullscreen - R replay - Esc close"
+    TITLE = (("Black Hole" if getattr(sys, "frozen", False) else "blackhole.py")
+             + "   drag to turn - wheel to zoom - F fullscreen - R replay - Esc close")
 
     def __init__(self):
         import threading
@@ -972,6 +980,7 @@ class App:
         if sys.platform == "win32":
             import ctypes
             try:
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("blackhole.ascii")  # taskbar shows our icon, not Python's
                 ctypes.windll.shcore.SetProcessDpiAwareness(1)  # crisp 1:1 glyph pixels
                 ctypes.windll.winmm.timeBeginPeriod(1)
                 self.gdi = Gdi()
@@ -1238,6 +1247,8 @@ class App:
 
 def bench(outdir=None):
     """Headless self-check: intro, a turning camera, and the outro at 30 fps steps; times and sanity checks."""
+    if outdir:
+        os.makedirs(outdir, exist_ok=True)
     t0 = time.perf_counter()
     sc = Scene(WIN_W // CW, WIN_H // CH)
     print(f"grid {sc.cols}x{sc.rows}, setup incl. lensing table {time.perf_counter() - t0:.2f}s")
@@ -1328,6 +1339,7 @@ def bench(outdir=None):
 
 
 if __name__ == "__main__":
+    mp.freeze_support()  # packaged exe: let the render workers start as workers, not as new copies of the app
     if "--bench" in sys.argv:
         i = sys.argv.index("--bench")
         bench(sys.argv[i + 1] if len(sys.argv) > i + 1 else None)
