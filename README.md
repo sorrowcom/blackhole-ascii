@@ -7,12 +7,25 @@ gravitationally lensed accretion disk you can fly the camera around, at up to 12
 
 ![Black Hole running](assets/screenshot.png)
 
-## Download (Windows)
+## Install (Windows)
 
-**[⬇ Download BlackHole.exe](https://github.com/sorrowcom/blackhole-ascii/releases/latest/download/BlackHole.exe)**: one file, nothing to install. Just run it.
+Press **Win + R**, type `powershell`, press Enter, then paste this and press Enter:
 
-Windows may show *"Windows protected your PC"* the first time, because the app isn't code-signed.
-Click **More info → Run anyway**. It takes a few seconds to start, because it unpacks itself first.
+```powershell
+irm https://raw.githubusercontent.com/sorrowcom/blackhole-ascii/main/install.ps1 | iex
+```
+
+It works on any Windows 10 or 11 PC, needs no admin, and takes about a minute. It puts **Black Hole** on your
+desktop and in the Start menu and starts it. If the PC has no Python, it installs the official one from python.org
+just for this app. Run the same line again to update. To uninstall, delete the folder `%LOCALAPPDATA%\BlackHole`
+and the two shortcuts (and, if it installed Python 3.13, remove that under Settings → Apps).
+
+### Or: the single exe
+
+**[⬇ Download BlackHole.exe](https://github.com/sorrowcom/blackhole-ascii/releases/latest/download/BlackHole.exe)**: one file, nothing to install.
+It isn't code-signed, so some PCs block it: *"Windows protected your PC"* (click **More info → Run anyway**), or
+Smart App Control and some antivirus programs refuse to open it at all ("you may not have the appropriate permissions").
+If that happens, use the install line above instead.
 
 All versions are on the [Releases page](https://github.com/sorrowcom/blackhole-ascii/releases).
 
